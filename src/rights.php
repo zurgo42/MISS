@@ -10,6 +10,7 @@ declare(strict_types=1);
  *  - Level = md_member_functions.aktiv_level, sonst md_functions.sv_aktiv_level.
  *  - Nur Mitglieder mit mindestens einer Funktionszuordnung werden abgeglichen (alle anderen bleiben unangetastet).
  *  - svmembers.is_admin und is_confidential werden nie verändert (von Hand gepflegt).
+ *  - Die Rolle dient nur der Anzeige. Rechte steuern Level (aktiv), Funktionen und die persönlichen Flags is_assistenz/is_kasse/is_pruefung (svrechte_person), die hier aus den Funktionen gesetzt werden (VA/SV/MB/Orga, Ka, FP).
  *  - Rolle wird wie in adapters/MemberAdapter.php (mapRole) der Sitzungsverwaltung abgeleitet.
  */
 
@@ -25,6 +26,46 @@ const MD_FUNCTION_ROLES = [
 function md_sv_role_value(string $role): string
 {
     return $role === 'mitglied' ? 'Mitglied' : $role;
+}
+
+/** Persönliche Flags der gemeinsamen Rechtetabelle (svrechte_person, von der Sitzungsverwaltung) aus den Funktionen: Funktionscode (groß) => Flag. */
+const MD_FUNCTION_FLAGS = ['VA' => 'is_assistenz', 'SV' => 'is_assistenz', 'MB' => 'is_assistenz', 'ORGA' => 'is_assistenz', 'KA' => 'is_kasse', 'FP' => 'is_pruefung'];
+
+/** Gibt es die gemeinsame Flag-Tabelle (legt die Sitzungsverwaltung bei Bedarf an)? */
+function md_flags_table_exists(): bool
+{
+    static $ok = null;
+    if ($ok !== null) return $ok;
+    try { md_one('SELECT 1 FROM svrechte_person LIMIT 1'); return $ok = true; } catch (Throwable $e) { return $ok = false; }
+}
+
+/**
+ * Setzt is_assistenz / is_kasse / is_pruefung nach den aktuell gültigen Funktionen (nur für verwaltete Mitglieder).
+ * Gibt [flag => neuer Wert] der geänderten Flags zurück. Rolle und Level steuern diese Rechte nicht mehr.
+ */
+function md_sync_member_flags(int $member, ?int $actor, string $via, ?string $on = null, bool $dry = false): array
+{
+    if (!md_flags_table_exists() || !md_member_is_managed($member)) return [];
+    $want = ['is_assistenz' => 0, 'is_kasse' => 0, 'is_pruefung' => 0];
+    foreach (md_active_functions($member, $on) as $f) {
+        $fl = MD_FUNCTION_FLAGS[strtoupper((string)$f['code'])] ?? null;
+        if ($fl) $want[$fl] = 1;
+    }
+    $have = [];
+    foreach (md_q('SELECT flag, wert FROM svrechte_person WHERE member_id = ?', [$member]) as $r) $have[$r['flag']] = (int)$r['wert'];
+    $changed = [];
+    foreach ($want as $flag => $w) {
+        $short = substr($flag, 3);   // assistenz | kasse | pruefung (Schlüssel der Sitzungsverwaltung)
+        $cur = $have[$short] ?? null;
+        if ($cur === $w) continue;
+        // auch 0 wird ausdrücklich eingetragen: sonst leitet die Sitzungsverwaltung das Flag aus der Rolle ab (z. B. Ka → assistenz)
+        $changed[$flag] = $w;
+        if ($dry) continue;
+        md_exec('DELETE FROM svrechte_person WHERE member_id = ? AND flag = ?', [$member, $short]);
+        md_exec('INSERT INTO svrechte_person (member_id, flag, wert) VALUES (?,?,?)', [$member, $short, $w]);
+        md_log_change($member, 'rights', $short . ' ' . ($cur ?? '–'), $short . ' ' . $w, $actor, $via);
+    }
+    return $changed;
 }
 
 function md_role_for(int $aktiv, ?string $funktion): string
@@ -89,6 +130,7 @@ function md_ressorts(): array
 function md_sync_member_rights(int $member, ?int $actor, string $via, ?string $on = null, bool $dry = false): ?array
 {
     if (!md_sv_supports_rights() || !md_member_is_managed($member)) return null;
+    md_sync_member_flags($member, $actor, $via, $on, $dry);
     $m = md_one('SELECT aktiv, funktion, role FROM svmembers WHERE member_id = ?', [$member]);
     if (!$m) return null;
     $eff = md_effective_function($member, $on);
