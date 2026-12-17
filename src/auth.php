@@ -22,7 +22,7 @@ function md_is_admin(array $m): bool
 /** Vorstand/GF-Rolle, Admins und alle mit Recht "Mitglieder ansehen" zählen für die Sichtbarkeitsstufe "Vorstand/Verwaltung". */
 function md_is_privileged(array $m): bool
 {
-    return md_is_admin($m) || in_array(strtolower((string)($m['role'] ?? '')), ['vorstand', 'gf'], true) || md_can($m, 'members', 'view');
+    return md_is_admin($m) || md_can($m, 'members', 'view');
 }
 
 function md_csrf_token(): string

@@ -36,6 +36,12 @@ md_exec('UPDATE md_member_functions SET valid_to = ? WHERE member_id = 5', [date
 $r = md_sync_member_rights(5, null, 'system');
 $check('ohne Funktion: Standardlevel, keine Funktion', [$r['new']['aktiv'], $r['new']['funktion'], $r['new']['role']], [0, null, 'mitglied']);
 $check('is_admin/is_confidential unverändert', [$row(5)['is_admin'], $row(5)['is_confidential']], [1, 1]);
+// 5b. Flags aus Funktionen (nur wenn die gemeinsame Tabelle existiert)
+if (md_flags_table_exists()) {
+    md_exec('INSERT INTO md_member_functions (member_id, function_id, valid_from) VALUES (5, ?, ?)', [$fid('VA'), date('Y-m-d', strtotime('-30 days'))]);
+    md_sync_member_flags(5, null, 'system');
+    $check('VA setzt is_assistenz, nicht is_kasse', array_column(md_q('SELECT flag, wert FROM svrechte_person WHERE member_id = 5 ORDER BY flag'), 'wert', 'flag'), ['assistenz' => 1, 'kasse' => 0, 'pruefung' => 0]);
+}
 // 6. Nicht verwaltete Mitglieder bleiben unangetastet
 md_exec("UPDATE svmembers SET aktiv = 7, funktion = 'XX' WHERE member_id = 8");
 md_exec('DELETE FROM md_member_functions WHERE member_id = 8');
