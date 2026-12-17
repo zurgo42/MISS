@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if ($act === 'permissions') {
             $old = md_permission_matrix();
-            $subjects = array_merge(['*'], array_column($functions, 'code'));
+            $subjects = array_merge(['*'], array_keys(MD_AKTIV_SUBJECTS), array_column($functions, 'code'));
             $changes = [];
             $ph = implode(',', array_fill(0, count($subjects), '?'));
             md_exec("DELETE FROM md_permissions WHERE subject IN ($ph)", $subjects);
@@ -312,6 +312,7 @@ echo '<form method="post">' . md_csrf_field() . '<input type="hidden" name="acti
 foreach (MD_AREAS as [$label]) echo '<th>' . h($label) . '</th>';
 echo '</tr></thead><tbody>';
 $subjects = [['*', 'Alle Mitglieder']];
+foreach (MD_AKTIV_SUBJECTS as $k => $min) $subjects[] = [$k, 'Stufe in der Sitzungsverwaltung ' . str_replace('>', ' > ', $k)];
 foreach ($functions as $f) $subjects[] = [$f['code'], $f['code'] . ' – ' . $f['name']];
 foreach ($subjects as [$code, $label]) {
     echo '<tr><td>' . h($label) . '</td>';

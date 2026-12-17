@@ -21,6 +21,7 @@ $check('Erika (FVv): Finanzen bearbeiten', md_perm($erika, 'finance'), 'edit');
 $check('Erika: Mitglieder nur ansehen', md_perm($erika, 'members'), 'view');
 $check('Erika: kein Import, keine Einstellungen', [md_perm($erika, 'import'), md_perm($erika, 'settings')], ['none', 'none']);
 $check('Hans (RL): nur Verzeichnis', [md_perm($hans, 'directory'), md_perm($hans, 'members'), md_perm($hans, 'finance')], ['view', 'none', 'none']);
+$check('Verzeichnis-Rollen: nur ab Stufe > 10', [md_perm(['member_id' => $hans['member_id'], 'aktiv' => 5], 'directory_roles'), md_perm(['member_id' => $hans['member_id'], 'aktiv' => 11], 'directory_roles')], ['none', 'view']);
 $check('Karl (FP): Finanzen ansehen, nicht bearbeiten', [md_perm($karl, 'finance'), md_can($karl, 'finance', 'edit')], ['view', false]);
 $mia = md_one("SELECT * FROM svmembers WHERE membership_number = 'DEMO0011'");
 $check('Admin-Flag (Mia): immer alles', [md_perm($mia, 'settings'), md_perm($mia, 'import')], ['edit', 'edit']);

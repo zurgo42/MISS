@@ -24,7 +24,11 @@ const MD_AREAS = [
     'import'    => ['CSV-Import Mitglieder', ['none', 'edit']],
     'settings'  => ['Administration: Vereinsangaben, Konten, Mitgliedsarten, Funktionen, Rechte', ['none', 'edit']],
     'wahl'      => ['Wahl und Abstimmung (WABS): Wahlen anlegen, Wahlaufforderungen versenden', ['none', 'view', 'edit']],
+    'directory_roles' => ['Mitgliederverzeichnis: Funktionen/Rollen anderer Mitglieder sehen', ['none', 'view']],
 ];
+
+/** Zusätzliche Zeilen der Rechtetabelle nach Stufe in der Sitzungsverwaltung (svmembers.aktiv): Betreff => Mindeststufe. */
+const MD_AKTIV_SUBJECTS = ['aktiv>10' => 11];
 const MD_PERM_LEVELS = ['none' => 'keine', 'view' => 'ansehen', 'edit' => 'bearbeiten'];
 const MD_PERM_RANK = ['none' => 0, 'view' => 1, 'edit' => 2];
 
@@ -50,6 +54,7 @@ function md_default_permissions(): array
         ['FP', 'members', 'view'], ['FP', 'finance', 'view'], ['FP', 'terms', 'view'],
         ['AD', 'members', 'view'], ['AD', 'settings', 'edit'],
         ['WA', 'wahl', 'edit'],
+        ['aktiv>10', 'directory_roles', 'view'],
     ];
 }
 
@@ -62,7 +67,7 @@ function md_seed_permissions(): int
 {
     $seeded = array_filter(explode(',', md_setting('perm_areas_seeded', '')));
     $legacy = $seeded === [] && (int)md_one('SELECT COUNT(*) c FROM md_permissions')['c'] > 0;   // Tabelle aus Version ohne Merker
-    if ($legacy) $seeded = array_diff(array_keys(MD_AREAS), ['receipts', 'privacy', 'fees', 'sepa', 'mail', 'events']);
+    if ($legacy) $seeded = array_diff(array_keys(MD_AREAS), ['receipts', 'privacy', 'fees', 'sepa', 'mail', 'events', 'directory_roles']);
     $n = 0;
     foreach (array_keys(MD_AREAS) as $area) {
         if (in_array($area, $seeded, true)) continue;
@@ -102,6 +107,7 @@ function md_perm(array $member, string $area): string
     if (!empty($member['is_admin'])) return 'edit';
     if (isset($cache[$id][$area])) return $cache[$id][$area];
     $codes = ['*'];
+    foreach (MD_AKTIV_SUBJECTS as $sub => $min) if ((int)($member['aktiv'] ?? 0) >= $min) $codes[] = $sub;
     foreach (md_q('SELECT f.code FROM md_member_functions mf JOIN md_functions f ON f.function_id = mf.function_id
                    WHERE mf.member_id = ? AND (mf.valid_from IS NULL OR mf.valid_from <= ?) AND (mf.valid_to IS NULL OR mf.valid_to >= ?)',
         [$id, date('Y-m-d'), date('Y-m-d')]) as $r) $codes[] = $r['code'];
