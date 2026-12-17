@@ -56,6 +56,7 @@ Unabhängig vom Abgleich nach `svmembers` (oben) regelt eine **einstellbare Tabe
 | Bereich | Stufen | Bedeutung |
 |---|---|---|
 | Mitgliederverzeichnis | keine / ansehen | Das Verzeichnis mit den für andere freigegebenen Angaben |
+| Verzeichnis: Funktionen/Rollen | keine / ansehen | Ob im Verzeichnis die Funktionen anderer Mitglieder erscheinen (Spalte, Filter, Suche). Voreinstellung: Zeile „Stufe in der Sitzungsverwaltung aktiv > 10“; die eigenen Funktionen sieht jeder |
 | Mitglieder | keine / ansehen / bearbeiten | Fremde Dashboards, Mitgliederliste, Vereinsdaten, Gruppen, Funktionen |
 | Finanzen | keine / ansehen / bearbeiten | Buchungen aller Mitglieder (Kassenseite) |
 | Beiträge | keine / ansehen / bearbeiten | Beitragsgruppen, Zuordnung, Beitragslauf, Rechnungen, Zahlungszuordnung, Mahnwesen |

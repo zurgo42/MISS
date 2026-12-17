@@ -40,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $cols = array_values(array_intersect(array_keys(DIR_COLUMNS), explode(',', (string)md_pref_get($meId, 'dir.cols', implode(',', DIR_DEFAULT)))));
 $seeAll = md_is_admin($me) || md_can($me, 'members', 'edit');
 $privileged = md_is_privileged($me);
+$seeRoles = md_can($me, 'directory_roles', 'view');   // Funktionen anderer nur mit Recht (Voreinstellung: Stufe > 10)
 $today = date('Y-m-d');
 
 // ---- alle Daten in wenigen Abfragen laden (Verein mit mehreren hundert Mitgliedern)
@@ -65,7 +66,7 @@ foreach ($rows as $r) {
         return match ($v[$k] ?? 'me') { 'all' => true, 'admin' => $privileged, 'group' => $privileged || (bool)array_intersect($myGroups, array_keys($groupsOf[$id] ?? [])), default => false };
     };
     $d = ['id' => $id, 'name' => $r['first_name'] . ' ' . $r['last_name'], 'last' => $r['last_name'], 'nick' => ($r['nickname'] && $see('nickname')) ? $r['nickname'] : '', 'status' => $r['status'] ?: 'aktiv', 'join' => $r['join_date'],
-          'funcs' => $funcsOf[$id] ?? [], 'groups' => $groupsOf[$id] ?? [], 'email' => $see('email') ? $r['email'] : '', 'phone' => '', 'city' => '', 'zipcity' => '', 'cities' => [], 'photos' => [], 'details' => [],
+          'funcs' => ($seeRoles || $id === $meId) ? ($funcsOf[$id] ?? []) : [], 'groups' => $groupsOf[$id] ?? [], 'email' => $see('email') ? $r['email'] : '', 'phone' => '', 'city' => '', 'zipcity' => '', 'cities' => [], 'photos' => [], 'details' => [],
           'interests' => '', 'occupation' => ($r['occupation'] && $see('occupation')) ? $r['occupation'] : ''];
     if ($r['interests'] && $see('interests')) $d['interests'] = $r['interests'];
     elseif ($r['hobbies'] && $see('hobbies')) $d['interests'] = $r['hobbies'];
