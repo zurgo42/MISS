@@ -49,7 +49,7 @@ function md_load_functions(int $member): array
 }
 
 /** Speichert die Profilfelder; protokolliert jede Änderung einzeln. Gibt Anzahl geänderter Felder zurück. */
-function md_save_profile(int $member, array $in, int $actor, string $via, array $fields = null): int
+function md_save_profile(int $member, array $in, int $actor, string $via, ?array $fields = null): int
 {
     md_ensure_profile($member);
     $old = md_load_profile($member);
