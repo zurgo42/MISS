@@ -70,7 +70,7 @@ echo '</tbody></table><p class="muted">Unbestätigte Anträge werden nach 6 Woch
 if ($edit) {
     $g = fn($k, $d = '') => h(md_setting("apply.$k", $d));
     echo '<section class="card"><h2>Einstellungen</h2><form method="post">' . md_csrf_field() . '<input type="hidden" name="action" value="conf">'
-        . '<label class="block"><input type="checkbox" name="apply[enabled]" value="1"' . (md_apply_enabled() ? ' checked' : '') . '> Seite „Mitglied werden“ freischalten (<code>apply.php</code>)</label>'
+        . '<label class="check"><input type="checkbox" name="apply[enabled]" value="1"' . (md_apply_enabled() ? ' checked' : '') . '> Seite „Mitglied werden“ freischalten (<code>apply.php</code>)</label>'
         . '<label class="block">Einleitungstext auf der Anmeldeseite<textarea name="apply[intro_text]" rows="3" style="width:100%">' . $g('intro_text') . '</textarea></label>'
         . '<div class="addr"><label>Adresse der Datenschutzhinweise<input name="apply[privacy_url]" value="' . $g('privacy_url') . '" size="36" placeholder="https://…"></label><label>Adresse der Satzung<input name="apply[statute_url]" value="' . $g('statute_url') . '" size="36" placeholder="https://…"></label></div>'
         . '<div class="addr"><label>Benachrichtigung bei neuem Antrag an<input type="email" name="apply[notify_email]" value="' . $g('notify_email') . '" size="30"></label><label>Entschiedene Anträge löschen nach (Tage)<input name="apply[keep_days]" size="4" value="' . $g('keep_days', '90') . '"></label></div>'
