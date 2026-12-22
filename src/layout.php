@@ -15,7 +15,7 @@ function md_special_groups(?array $me): array
     $g = [
         'Mitglieder' => array_filter([
             'admin' => $can('members') ? ['admin/index.php', 'Mitglieder verwalten'] : null,
-            'apply' => $can('members') ? ['admin/applications.php', 'Mitglied werden' . ($open ? " ($open)" : '')] : null,
+            'apply' => $can('members') ? ['admin/applications.php', 'Mitglied werden' . ($open ? " ($open)" : ''), $open ? $open . ' neue(r) Antrag/Anträge warten auf Bearbeitung' : ''] : null,
             'import' => $can('import', 'edit') ? ['admin/import.php', 'CSV-Import'] : null,
             'terms' => $can('terms') ? ['admin/terms.php', 'Nutzungsbedingungen'] : null,
             'vera' => $can('members') ? ['admin/vera.php', 'Stimmberechtigung (VERA)'] : null,
@@ -60,7 +60,10 @@ function md_header(string $title, ?array $me = null, string $active = ''): void
 {
     $nav = [];
     $consent = $me && md_consent_ok((int)$me['member_id']);
-    if ($me) { $nav['dashboard'] = ['index.php', 'Mein Dashboard']; $nav['events'] = ['events.php', 'Veranstaltungen']; }
+    $gelbDash = ''; $gelbEv = '';
+    if ($me && $consent === false) $gelbDash = 'Die Zustimmung zu den Nutzungsbedingungen fehlt';
+    if ($me && $consent) { $n = md_events_offen((int)$me['member_id']); if ($n > 0) $gelbEv = $n . ' Veranstaltung(en) mit offener Anmeldung'; }
+    if ($me) { $nav['dashboard'] = ['index.php', 'Mein Dashboard', $gelbDash]; $nav['events'] = ['events.php', 'Veranstaltungen', $gelbEv]; }
     if ($consent && md_can($me, 'directory', 'view')) $nav['directory'] = ['directory.php', 'Mitgliederverzeichnis'];
     $sub = [];
     foreach (md_special_groups($me) as $gname => $items) if (isset($items[$active])) { $sub = $items; $sub_name = $gname; break; }
@@ -81,12 +84,12 @@ function md_header(string $title, ?array $me = null, string $active = ''): void
     echo '</div></div></div>';
     if ($nav) {
         echo '<nav class="tabs">';
-        foreach ($nav as $k => [$url, $label]) echo '<a class="tab' . ($k === $active ? ' active' : '') . '" href="' . $url . '">' . h($label) . '</a>';
+        foreach ($nav as $k => $it) { [$url, $label] = $it; $g = $it[2] ?? ''; echo '<a class="tab' . ($k === $active ? ' active' : '') . ($g !== '' ? ' gelb" title="' . h($g) : '') . '" href="' . $url . '">' . h($label) . '</a>'; }
         echo '</nav>';
     }
     if ($sub) {
         echo '<nav class="tabs sub"><a class="btn small ghost" href="index.php#sonder">← Dashboard</a> <strong class="subname">' . h($sub_name) . ':</strong>';
-        foreach ($sub as $k => [$url, $label]) echo '<a class="btn small' . ($k === $active ? ' on' : '') . '" href="' . h($url) . '">' . h($label) . '</a>';
+        foreach ($sub as $k => $it) { [$url, $label] = $it; $g = $it[2] ?? ''; echo '<a class="btn small' . ($k === $active ? ' on' : '') . ($g !== '' ? ' gelb" title="' . h($g) : '') . '" href="' . h($url) . '">' . h($label) . '</a>'; }
         echo '</nav>';
     }
     echo '<main class="content">';

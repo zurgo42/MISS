@@ -91,7 +91,7 @@ if ($special) {
     echo '<details class="acc inner" id="sonder"><summary>Sonderfunktionen:</summary><div class="accbody">';
     foreach ($special as $gname => $items) {
         echo '<p class="spgroup"><strong>' . h($gname) . ':</strong> ';
-        foreach ($items as [$url, $label]) echo '<a class="btn small" href="' . h($url) . '">' . h($label) . '</a> ';
+        foreach ($items as $it) { $g = $it[2] ?? ''; echo '<a class="btn small' . ($g !== '' ? ' gelb" title="' . h($g) : '') . '" href="' . h($it[0]) . '">' . h($it[1]) . '</a> '; }
         echo '</p>';
     }
     echo '</div></details>';
