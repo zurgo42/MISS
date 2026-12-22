@@ -69,10 +69,13 @@ function md_event_closed_reason(array $event, ?string $now = null): string
  */
 function md_events_offen(int $member): int
 {
+    $tage = (int)md_setting('events.gelb_tage', '0');   // Einstellung (Administration → Allgemein): 0 = alle, N = nur Beginn innerhalb N Tage, -1 = nie
+    if ($tage < 0) return 0;
     $now = date('Y-m-d H:i:s');
+    $bis = $tage > 0 ? date('Y-m-d H:i:s', strtotime("+$tage days")) : '9999-12-31 23:59:59';
     $n = 0;
-    foreach (md_q("SELECT e.* FROM md_events e WHERE e.status = 'open' AND e.starts_at > ? AND e.organizer_id <> ?
-                   AND NOT EXISTS (SELECT 1 FROM md_event_regs r WHERE r.event_id = e.event_id AND r.member_id = ? AND r.status IN ('registered','waitlist'))", [$now, $member, $member]) as $e) {
+    foreach (md_q("SELECT e.* FROM md_events e WHERE e.status = 'open' AND e.starts_at > ? AND e.starts_at <= ? AND e.organizer_id <> ?
+                   AND NOT EXISTS (SELECT 1 FROM md_event_regs r WHERE r.event_id = e.event_id AND r.member_id = ? AND r.status IN ('registered','waitlist'))", [$now, $bis, $member, $member]) as $e) {
         if (md_event_closed_reason($e, $now) === '') $n++;
     }
     return $n;
