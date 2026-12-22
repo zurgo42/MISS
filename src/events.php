@@ -63,6 +63,21 @@ function md_event_closed_reason(array $event, ?string $now = null): string
     return '';
 }
 
+/**
+ * Anzahl der Veranstaltungen, für die sich das Mitglied noch anmelden kann (Anmeldung offen, noch nicht angemeldet oder auf der Warteliste,
+ * nicht selbst Veranstalter). Dient der Gelb-Markierung des Reiters „Veranstaltungen“.
+ */
+function md_events_offen(int $member): int
+{
+    $now = date('Y-m-d H:i:s');
+    $n = 0;
+    foreach (md_q("SELECT e.* FROM md_events e WHERE e.status = 'open' AND e.starts_at > ? AND e.organizer_id <> ?
+                   AND NOT EXISTS (SELECT 1 FROM md_event_regs r WHERE r.event_id = e.event_id AND r.member_id = ? AND r.status IN ('registered','waitlist'))", [$now, $member, $member]) as $e) {
+        if (md_event_closed_reason($e, $now) === '') $n++;
+    }
+    return $n;
+}
+
 /** Legt eine Veranstaltung an oder ändert sie. Gibt [event_id|null, Fehlertext] zurück. */
 function md_event_save(?int $id, array $d, int $actor, ?string $now = null): array
 {

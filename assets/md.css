@@ -289,3 +289,6 @@ ul.pwrules li.bad { color: var(--bad); } ul.pwrules li.bad::before { content: '‚
 /* Gemeinsamer Speichern-Knopf im Dashboard */
 .savecard { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
 .savecard .consent { font-size: 13px; line-height: 1.5; margin: 0 0 10px; }
+
+/* Gelb: f√ºr dich ist etwas zu tun (wie in der Sitzungsverwaltung) */
+.tabs a.tab.gelb, .tabs a.tab.gelb:hover, .btn.gelb, .tabs.sub .btn.gelb:not(.on):not(.ghost), html.dark-mode .tabs a.tab.gelb { background: #f9c01e; color: #000; border-color: #f9c01e; }
