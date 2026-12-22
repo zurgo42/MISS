@@ -45,8 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($act === 'general') {
             $freib = md_parse_amount((string)($_POST['ueb'] ?? ''));
             $akt = (int)($_POST['default_aktiv'] ?? 0);
+            $gelb = trim((string)($_POST['events_gelb_tage'] ?? '0'));
+            $gelb = ($gelb === 'aus') ? '-1' : (string)max(0, (int)$gelb);
             if ($freib && $akt >= 0 && $akt <= 19) {
-                foreach ([['ueb_freibetrag_cents', (string)$freib, 'Jahresfreibetrag Übungsleiterpauschale in Cent (bitte jährlich prüfen)'], ['default_aktiv', (string)$akt, 'aktiv-Level für Mitglieder ohne gültige Funktion (nur bei Mitgliedern mit Funktionszuordnung)']] as [$k, $v, $d]) {
+                foreach ([['ueb_freibetrag_cents', (string)$freib, 'Jahresfreibetrag Übungsleiterpauschale in Cent (bitte jährlich prüfen)'], ['default_aktiv', (string)$akt, 'aktiv-Level für Mitglieder ohne gültige Funktion (nur bei Mitgliedern mit Funktionszuordnung)'], ['events.gelb_tage', $gelb, 'Reiter Veranstaltungen gelb: 0 = bei jeder offenen Anmeldung, N = nur bei Beginn innerhalb N Tagen, -1 = nie']] as [$k, $v, $d]) {
                     $old = md_setting($k, '');
                     if ($old === $v) continue;
                     if (md_one('SELECT 1 FROM md_settings WHERE setting_key = ?', [$k])) md_exec('UPDATE md_settings SET setting_value = ? WHERE setting_key = ?', [$v, $k]);
@@ -354,6 +356,8 @@ echo $acc('portal', 'Weitere Anwendungen (KONA, VERA, KAND …)', ob_get_clean()
 ob_start();
 echo '<form method="post">' . md_csrf_field() . '<input type="hidden" name="action" value="general"><div class="addr">';
 echo '<label>Übungsleiter-Freibetrag pro Jahr in € (bitte jährlich prüfen)<input name="ueb" value="' . h(number_format((int)md_setting('ueb_freibetrag_cents', '330000') / 100, 2, ',', '.')) . '"></label>';
-echo '<label>Level für Mitglieder ohne gültige Funktion (nur bei Mitgliedern mit Funktionszuordnung)<input name="default_aktiv" size="3" value="' . (int)md_setting('default_aktiv', '0') . '"></label></div><button>Speichern</button></form>';
+echo '<label>Level für Mitglieder ohne gültige Funktion (nur bei Mitgliedern mit Funktionszuordnung)<input name="default_aktiv" size="3" value="' . (int)md_setting('default_aktiv', '0') . '"></label>';
+$gt = (int)md_setting('events.gelb_tage', '0');
+echo '<label>Reiter „Veranstaltungen“ gelb, wenn die Anmeldung offen ist und die Veranstaltung beginnt innerhalb von … Tagen (0 = bei jeder offenen Anmeldung, „aus“ = nie gelb)<input name="events_gelb_tage" size="4" value="' . ($gt < 0 ? 'aus' : $gt) . '"></label></div><button>Speichern</button></form>';
 echo $acc('general', 'Allgemein', ob_get_clean());
 md_footer();
