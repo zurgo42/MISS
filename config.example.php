@@ -15,6 +15,8 @@ define('MD_DB_PASS',     '');
 
 // Demo-Modus: Anmeldung per Auswahl einer Demo-Figur. In Produktion UNBEDINGT false.
 define('MD_DEMO_MODE', true);
+// System-Passwort: schützt Änderungen in der Verwaltung (Demo: ohne Passwort sind dort nie Änderungen möglich). Nur in der lokalen, nicht versionierten config.php setzen.
+define('MD_SYSTEM_PASSWORD', '');
 
 // Produktiv: Mitglied kommt aus der Sitzung der Sitzungsverwaltung.
 define('MD_SESSION_KEY', 'member_id');
