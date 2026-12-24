@@ -44,6 +44,37 @@ function md_special_groups(?array $me): array
     return array_filter($g);
 }
 
+/**
+ * Freundliche Zusammenfassung oben im Dashboard (wie in der Sitzungsverwaltung): Anrede, Themen als Fließtext, Stichwörter als Links.
+ * Gibt den fertigen Kasten zurück.
+ */
+function md_uebersicht_html(array $me): string
+{
+    $mid = (int)$me['member_id'];
+    $t = [];   // [Text mit <strong>Stichwort</strong>, Adresse]
+    $ts = md_terms_status($mid);
+    if (in_array($ts['state'], ['missing', 'outdated'], true)) {
+        $t[] = [$ts['state'] === 'outdated' ? 'die <strong>Nutzungsbedingungen</strong> haben eine neue Fassung und warten auf deine Zustimmung' : 'die <strong>Nutzungsbedingungen</strong> warten auf deine Zustimmung', '#terms'];
+    } else {
+        $n = md_events_offen($mid);
+        if ($n > 0) $t[] = [$n . ($n === 1 ? ' <strong>Veranstaltung</strong> hat' : ' <strong>Veranstaltungen</strong> haben') . ' eine offene Anmeldung', 'events.php'];
+        if (md_can($me, 'members')) {
+            $o = md_apply_open_count();
+            if ($o > 0) $t[] = [$o . ($o === 1 ? ' <strong>Mitgliedsantrag</strong> wartet' : ' <strong>Mitgliedsanträge</strong> warten') . ' auf Bearbeitung', 'admin/applications.php'];
+        }
+    }
+    $name = trim((string)($me['first_name'] ?? ''));
+    $anrede = 'Hallo' . ($name !== '' ? ' ' . h($name) : '') . ',';
+    if (!$t) {
+        $satz = $anrede . ' aktuell gibt es für dich in diesem Tool nichts zu erledigen.';
+    } else {
+        $teile = array_map(fn($x) => preg_replace('#<strong>(.*?)</strong>#', '<a href="' . h($x[1]) . '" style="font-weight:600;">$1</a>', $x[0]), $t);
+        $letzte = array_pop($teile);
+        $satz = $anrede . ' ein paar Themen warten auf deine Aufmerksamkeit: ' . ($teile ? implode(', ', $teile) . ' und ' . $letzte : $letzte) . '.';
+    }
+    return '<section class="card"><p style="margin:0;font-size:15px;line-height:1.6;">' . $satz . '</p></section>';
+}
+
 /** Logo des Vereins: hochgeladene Datei (Einstellungen) oder ein schlichtes Standardzeichen mit Initialen. */
 function md_logo_html(): string
 {

@@ -391,6 +391,7 @@ if (md_wabs_enabled() && ($running = md_wabs_election_running())) {
     echo '<div class="flash warn">🗳️ Aktuell läuft die Wahl „' . h($running['title']) . '“ – noch bis ' . h(date('d.m.Y H:i', strtotime($running['end_at']))) . ' Uhr.</div>';
 }
 if (!$staff) echo md_portal_html($actor);
+if (!$staff) echo md_uebersicht_html($actor);
 if ($staff) {
     echo '<div class="flash warn">Verwaltungsmodus: ' . ($canEdit ? 'Du bearbeitest' : 'Du siehst (nur lesend)') . ' die Daten von <strong>' . h($m['first_name'] . ' ' . $m['last_name'])
         . '</strong>.' . ($canEdit ? ' Änderungen werden als „Admin“ protokolliert.' : '') . ($masked ? " $masked Angabe(n), die nicht im Verzeichnis freigegeben sind, sind für dich ausgeblendet." : '') . ' <a href="admin/index.php">zur Liste</a></div>';
