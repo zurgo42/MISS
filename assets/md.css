@@ -292,3 +292,15 @@ ul.pwrules li.bad { color: var(--bad); } ul.pwrules li.bad::before { content: '‚
 
 /* Gelb: f√ºr dich ist etwas zu tun (wie in der Sitzungsverwaltung) */
 .tabs a.tab.gelb, .tabs a.tab.gelb:hover, .btn.gelb, .tabs.sub .btn.gelb:not(.on):not(.ghost), html.dark-mode .tabs a.tab.gelb { background: #f9c01e; color: #000; border-color: #f9c01e; }
+
+/* Administration: Navigation links, ein Bereich rechts (am Smartphone Auswahlliste) */
+.adm-wrap { display: flex; gap: 22px; align-items: flex-start; }
+.adm-nav { flex: 0 0 220px; position: sticky; top: 10px; }
+.adm-nav-select { display: none; width: 100%; padding: 10px; font-size: 15px; margin-bottom: 14px; }
+.adm-nav-liste { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px 0 10px; }
+.adm-nav-gruppe { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted, #888); padding: 10px 14px 3px; }
+.adm-nav-link { display: block; padding: 5px 14px 5px 22px; color: var(--link); text-decoration: none; font-size: 14px; border-left: 3px solid transparent; }
+.adm-nav-link:hover { background: var(--hover-bg, rgba(0,0,0,.04)); }
+.adm-nav-link.aktiv { background: var(--hover-bg, rgba(0,0,0,.06)); border-left-color: var(--link); font-weight: 600; }
+.adm-inhalt { flex: 1; min-width: 0; }
+@media (max-width: 760px) { .adm-wrap { display: block; } .adm-nav { position: static; } .adm-nav-select { display: block; } .adm-nav-liste { display: none; } }

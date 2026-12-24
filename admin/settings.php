@@ -2,6 +2,16 @@
 require_once __DIR__ . '/../src/bootstrap.php';
 $me = md_require_perm('settings', 'edit');
 $aid = (int)$me['member_id'];
+$adm_gruppen = [
+    '🏛️ Verein' => ['verein' => 'Verein, Impressum, Datenschutz', 'konten' => 'Vereinskonten', 'club' => 'Spendenbescheinigungen'],
+    '👥 Mitglieder und Rechte' => ['beitraege' => 'Mitgliedsarten und Beiträge', 'functions' => 'Funktionen und Level', 'groups' => 'Teilgruppen', 'perm' => 'Rechte in MISS', 'vis' => 'Sichtbarkeit im Verzeichnis'],
+    '🧩 Anwendungen und Allgemeines' => ['portal' => 'Weitere Anwendungen', 'general' => 'Allgemein'],
+];
+$adm_alle = [];
+foreach ($adm_gruppen as $g) foreach ($g as $k => $t) $adm_alle[$k] = $t;
+$adm_cur = (string)($_GET['bereich'] ?? '');
+if (isset($adm_alle[$adm_cur])) $_SESSION['md_adm_bereich'] = $adm_cur;
+else $adm_cur = isset($adm_alle[$_SESSION['md_adm_bereich'] ?? '']) && $_SERVER['REQUEST_METHOD'] === 'POST' ? $_SESSION['md_adm_bereich'] : 'verein';
 $allFunctions = md_q('SELECT * FROM md_functions ORDER BY sv_aktiv_level DESC, code');
 $functions = array_values(array_filter($allFunctions, fn($f) => (int)$f['active'] === 1));
 
@@ -196,17 +206,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         error_log('md settings: ' . $e->getMessage());
         md_flash('Speichern fehlgeschlagen.', 'err');
     }
-    header('Location: ' . md_url('admin/settings.php'));
+    header('Location: ' . md_url('admin/settings.php') . '?bereich=' . urlencode($adm_cur));
     exit;
 }
 
 $matrix = md_permission_matrix();
 $org = md_org();
-$acc = fn(string $id, string $title, string $body, string $sub = '', bool $open = false) => '<details class="acc" id="' . $id . '"' . ($open ? ' open' : '') . '><summary>' . $title . ($sub !== '' ? '<span class="sub">' . $sub . '</span>' : '') . '</summary><div class="accbody">' . $body . '</div></details>';
+$adm_sek = [];
+$acc = function (string $id, string $title, string $body, string $sub = '', bool $open = false) use (&$adm_sek) { $adm_sek[$id] = [$title, $sub, $body]; return ''; };
 $form = fn(string $action, string $inner, string $extra = '') => '<form method="post"' . $extra . '>' . md_csrf_field() . '<input type="hidden" name="action" value="' . $action . '">' . $inner . '</form>';
 md_header('Administration', $me, 'settings');
 md_show_flash();
-echo '<h1>Administration</h1><p class="muted">Hier stehen alle Angaben, die in jedem Verein anders heißen oder geregelt sind. <a href="#" onclick="document.querySelectorAll(\'details.acc\').forEach(function(d){d.open=!d.open});return false">Alle ein-/ausklappen</a></p>';
+echo '<h1>Administration</h1><p class="muted">Hier stehen alle Angaben, die in jedem Verein anders heißen oder geregelt sind.</p>';
 if (defined('MD_DEMO_MODE') && MD_DEMO_MODE) {
     echo '<div class="flash warn"><strong>🎭 Demo-Modus aktiv.</strong> Nach einer Ausprobierphase lässt sich das System jederzeit auf den ursprünglichen Demo-Stand zurücksetzen: <a href="admin/demo_reset.php">Demo-Daten zurücksetzen</a>.</div>';
 }
@@ -360,4 +371,23 @@ echo '<label>Level für Mitglieder ohne gültige Funktion (nur bei Mitgliedern m
 $gt = (int)md_setting('events.gelb_tage', '0');
 echo '<label>Reiter „Veranstaltungen“ gelb, wenn die Anmeldung offen ist und die Veranstaltung beginnt innerhalb von … Tagen (0 = bei jeder offenen Anmeldung, „aus“ = nie gelb)<input name="events_gelb_tage" size="4" value="' . ($gt < 0 ? 'aus' : $gt) . '"></label></div><button>Speichern</button></form>';
 echo $acc('general', 'Allgemein', ob_get_clean());
+
+// ---- Ausgabe: Navigation und gewählter Bereich
+echo '<div class="adm-wrap"><nav class="adm-nav"><select class="adm-nav-select" onchange="if(this.value){location.href=this.value;}">';
+foreach ($adm_gruppen as $gt => $g) {
+    echo '<optgroup label="' . h($gt) . '">';
+    foreach ($g as $k => $t) echo '<option value="' . h(md_url('admin/settings.php') . '?bereich=' . $k) . '"' . ($k === $adm_cur ? ' selected' : '') . '>' . h($t) . '</option>';
+    echo '</optgroup>';
+}
+echo '</select><div class="adm-nav-liste">';
+foreach ($adm_gruppen as $gt => $g) {
+    echo '<div class="adm-nav-gruppe">' . h($gt) . '</div>';
+    foreach ($g as $k => $t) echo '<a class="adm-nav-link' . ($k === $adm_cur ? ' aktiv' : '') . '" href="' . h(md_url('admin/settings.php') . '?bereich=' . $k) . '">' . h($t) . '</a>';
+}
+echo '</div></nav><div class="adm-inhalt">';
+if (isset($adm_sek[$adm_cur])) {
+    [$st, $ssub, $sbody] = $adm_sek[$adm_cur];
+    echo '<section class="card" id="' . h($adm_cur) . '"><h2 style="margin-top:0;">' . $st . ($ssub !== '' ? ' <span class="muted" style="font-size:13px;font-weight:normal;">' . $ssub . '</span>' : '') . '</h2><div style="overflow-x:auto;">' . $sbody . '</div></section>';
+}
+echo '</div></div>';
 md_footer();
