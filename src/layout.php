@@ -66,13 +66,13 @@ function md_uebersicht_html(array $me): string
     $name = trim((string)($me['first_name'] ?? ''));
     $anrede = 'Hallo' . ($name !== '' ? ' ' . h($name) : '') . ',';
     if (!$t) {
-        $satz = $anrede . ' aktuell gibt es für dich in diesem Tool nichts zu erledigen.';
+        $satz = '<strong>' . $anrede . '</strong>' . ' aktuell gibt es für dich in diesem Tool nichts zu erledigen.';
     } else {
         $teile = array_map(fn($x) => preg_replace('#<strong>(.*?)</strong>#', '<a href="' . h($x[1]) . '" style="font-weight:600;">$1</a>', $x[0]), $t);
         $letzte = array_pop($teile);
-        $satz = $anrede . ' ein paar Themen warten auf deine Aufmerksamkeit: ' . ($teile ? implode(', ', $teile) . ' und ' . $letzte : $letzte) . '.';
+        $satz = '<strong>' . $anrede . '</strong>' . ' ein paar Themen warten auf deine Aufmerksamkeit: ' . ($teile ? implode(', ', $teile) . ' und ' . $letzte : $letzte) . '.';
     }
-    return '<section class="card"><p style="margin:0;font-size:15px;line-height:1.6;">' . $satz . '</p></section>';
+    return '<section class="card"><p style="margin:0;line-height:1.6;">' . $satz . '</p></section>';
 }
 
 /** Logo des Vereins: hochgeladene Datei (Einstellungen) oder ein schlichtes Standardzeichen mit Initialen. */
