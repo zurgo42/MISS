@@ -145,6 +145,7 @@ function md_flash(?string $msg = null, string $kind = 'ok'): ?array
 function md_show_flash(): void
 {
     if ($f = md_flash()) echo '<div class="flash ' . h($f[1]) . '">' . h($f[0]) . '</div>';
+    if (function_exists('md_syspw_bar')) echo md_syspw_bar();
 }
 
 /** Sichtbarkeit im Mitgliederverzeichnis: ja/nein (Verwaltung sieht ohnehin alles). */
